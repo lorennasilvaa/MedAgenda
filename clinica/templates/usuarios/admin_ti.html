@@ -1,188 +1,399 @@
-{% extends 'base/base.html' %}
-
-{% block title %}Painel do Administrador de TI - MedAgenda RBAC{% endblock %}
-
-{% block content %}
+{% extends 'base/base.html' %} {% block title %}Painel do Administrador de TI -
+MedAgenda RBAC{% endblock %} {% block content %}
 <div class="row mb-4">
-    <div class="col-12">
-        <div class="p-4 bg-white rounded-3 shadow-sm border d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-                <h1 class="h3 fw-bold text-dark mb-1">Painel de Administração de TI</h1>
-                <p class="text-muted mb-0">
-                    Olá, <strong>{{ ator.nome }}</strong> (CPF: {{ ator.cpf }}). Gerencie cargos, contas de usuários e auditoria do sistema.
-                </p>
-            </div>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <span class="badge bg-dark px-3 py-2">Permissões: sistema:gerenciar | auditoria:ler</span>
-                <form method="post" action="{% url 'painel_admin_ti' %}" class="m-0">
-                    {% csrf_token %}
-                    <input type="hidden" name="acao" value="atualizar_logs">
-                    <input type="hidden" name="limite" value="{{ limite_logs|default:100 }}">
-                    <button type="submit" class="btn btn-outline-secondary">
-                        Atualizar Logs
-                    </button>
-                </form>
-            </div>
-        </div>
+  <div class="col-12">
+    <div
+      class="p-4 bg-white rounded-3 shadow-sm border d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+    >
+      <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Painel de Administração de TI</h1>
+        <p class="text-muted mb-0">
+          Olá, <strong>{{ ator.nome }}</strong> (CPF: {{ ator.cpf }}). Gerencie
+          cargos, contas de usuários e auditoria do sistema.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge bg-dark px-3 py-2"
+          >Permissões: Usuários e Auditoria</span
+        >
+        <form method="post" action="{% url 'painel_admin_ti' %}" class="m-0">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="atualizar_logs" />
+          <input
+            type="hidden"
+            name="limite"
+            value="{{ limite_logs|default:100 }}"
+          />
+          <button type="submit" class="btn btn-outline-secondary">
+            Atualizar Logs
+          </button>
+        </form>
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#modalCadastrarUsuario"
+        >
+          + Cadastrar Usuário
+        </button>
+      </div>
     </div>
+  </div>
 </div>
 
 <!-- Tabela de Gerenciamento de Usuários -->
 <div class="row mb-4">
-    <div class="col-12">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-semibold text-secondary">Usuários da Clínica</h5>
-                <span class="badge bg-light text-dark border">Total: {{ usuarios|length }}</span>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-3">Usuário</th>
-                                <th>CPF</th>
-                                <th>Cargo Atual</th>
-                                <th>CRM</th>
-                                <th>Status</th>
-                                <th class="text-end pe-3">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for usuario in usuarios %}
-                            <tr>
-                                <td class="ps-3">
-                                    <div class="fw-semibold">{{ usuario.nome|default:usuario.username }}</div>
-                                    <small class="text-muted">@{{ usuario.username }}</small>
-                                </td>
-                                <td>{{ usuario.cpf }}</td>
-                                <td>
-                                    <span class="badge bg-info text-dark">{{ usuario.get_cargo_display }}</span>
-                                </td>
-                                <td>
-                                    <span class="text-muted small">{{ usuario.crm|default:"-" }}</span>
-                                </td>
-                                <td>
-                                    {% if usuario.is_active %}
-                                        <span class="badge bg-success">Ativo</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">Inativo</span>
-                                    {% endif %}
-                                </td>
-                                <td class="text-end pe-3">
-                                    <div class="d-flex justify-content-end gap-1">
-                                        <!-- Botão Alterar Cargo -->
-                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalAlterarCargo{{ usuario.id }}">
-                                            Alterar Cargo
-                                        </button>
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div
+        class="card-header bg-white py-3 d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0 fw-semibold text-secondary">Usuários da Clínica</h5>
+        <span class="badge bg-light text-dark border"
+          >Total: {{ usuarios|length }}</span
+        >
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Usuário</th>
+                <th>CPF</th>
+                <th>Cargo Atual</th>
+                <th>CRM</th>
+                <th>Status</th>
+                <th class="text-end pe-3">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for usuario in usuarios %}
+              <tr>
+                <td class="ps-3">
+                  <div class="fw-semibold">
+                    {{ usuario.nome|default:usuario.username }}
+                  </div>
+                  <small class="text-muted">@{{ usuario.username }}</small>
+                </td>
+                <td>{{ usuario.cpf }}</td>
+                <td>
+                  <span class="badge bg-info text-dark"
+                    >{{ usuario.get_cargo_display }}</span
+                  >
+                </td>
+                <td>
+                  <span class="text-muted small"
+                    >{{ usuario.crm|default:"-" }}</span
+                  >
+                </td>
+                <td>
+                  {% if usuario.is_active %}
+                  <span class="badge bg-success">Ativo</span>
+                  {% else %}
+                  <span class="badge bg-danger">Inativo</span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-3">
+                  <div class="d-flex justify-content-end gap-1">
+                    <!-- Botão Alterar Cargo -->
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalAlterarCargo{{ usuario.id }}"
+                    >
+                      Alterar Cargo
+                    </button>
 
-                                        <!-- Botão Ativar / Desativar Conta -->
-                                        {% if usuario.id != ator.id %}
-                                            <form method="post" action="{% url 'painel_admin_ti' %}" class="d-inline">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="acao" value="alterar_status">
-                                                <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
-                                                {% if usuario.is_active %}
-                                                    <input type="hidden" name="ativo" value="false">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Desativar</button>
-                                                {% else %}
-                                                    <input type="hidden" name="ativo" value="true">
-                                                    <button type="submit" class="btn btn-sm btn-outline-success">Ativar</button>
-                                                {% endif %}
-                                            </form>
-                                        {% else %}
-                                            <span class="text-muted small align-self-center ms-1">(Você)</span>
-                                        {% endif %}
-                                    </div>
+                    <!-- Botão Ativar / Desativar Conta -->
+                    {% if usuario.id != ator.id %}
+                    <form
+                      method="post"
+                      action="{% url 'painel_admin_ti' %}"
+                      class="d-inline"
+                    >
+                      {% csrf_token %}
+                      <input type="hidden" name="acao" value="alterar_status" />
+                      <input
+                        type="hidden"
+                        name="usuario_id"
+                        value="{{ usuario.id }}"
+                      />
+                      {% if usuario.is_active %}
+                      <input type="hidden" name="ativo" value="false" />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger"
+                      >
+                        Desativar
+                      </button>
+                      {% else %}
+                      <input type="hidden" name="ativo" value="true" />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-success"
+                      >
+                        Ativar
+                      </button>
+                      {% endif %}
+                    </form>
+                    {% else %}
+                    <span class="text-muted small align-self-center ms-1"
+                      >(Você)</span
+                    >
+                    {% endif %}
+                  </div>
 
-                                    <!-- Modal: Alterar Cargo e CRM -->
-                                    <div class="modal fade text-start" id="modalAlterarCargo{{ usuario.id }}" tabindex="-1" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <form method="post" action="{% url 'painel_admin_ti' %}">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="acao" value="alterar_cargo">
-                                                    <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Alterar Cargo - {{ usuario.nome|default:usuario.username }}</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <div class="mb-3 text-start">
-                                                            <label for="novo_cargo{{ usuario.id }}" class="form-label fw-semibold">Novo Cargo *</label>
-                                                            <select class="form-select" id="novo_cargo{{ usuario.id }}" name="novo_cargo" required>
-                                                                {% for valor, rotulo in cargos_choices %}
-                                                                    <option value="{{ valor }}" {% if usuario.cargo == valor %}selected{% endif %}>
-                                                                        {{ rotulo }}
-                                                                    </option>
-                                                                {% endfor %}
-                                                            </select>
-                                                        </div>
-                                                        <div class="mb-3 text-start">
-                                                            <label for="crm{{ usuario.id }}" class="form-label fw-semibold">CRM (obrigatório ao definir Médico)</label>
-                                                            <input type="text" class="form-control" id="crm{{ usuario.id }}" name="crm" maxlength="15" value="{{ usuario.crm|default:'' }}" placeholder="Ex.: 12345-SP">
-                                                        </div>
-                                                        <div class="alert alert-info small mb-0">
-                                                            A alteração de cargo e o uso de permissões serão registrados na auditoria.
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                                        <button type="submit" class="btn btn-primary">Salvar Cargo</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    Nenhum usuário cadastrado no sistema.
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                  <!-- Modal: Alterar Cargo e CRM -->
+                  <div
+                    class="modal fade text-start"
+                    id="modalAlterarCargo{{ usuario.id }}"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog">
+                      <div class="modal-content">
+                        <form
+                          method="post"
+                          action="{% url 'painel_admin_ti' %}"
+                        >
+                          {% csrf_token %}
+                          <input
+                            type="hidden"
+                            name="acao"
+                            value="alterar_cargo"
+                          />
+                          <input
+                            type="hidden"
+                            name="usuario_id"
+                            value="{{ usuario.id }}"
+                          />
+                          <div class="modal-header">
+                            <h5 class="modal-title">
+                              Alterar Cargo - {{
+                              usuario.nome|default:usuario.username }}
+                            </h5>
+                            <button
+                              type="button"
+                              class="btn-close"
+                              data-bs-dismiss="modal"
+                              aria-label="Fechar"
+                            ></button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="mb-3 text-start">
+                              <label
+                                for="novo_cargo{{ usuario.id }}"
+                                class="form-label fw-semibold"
+                                >Novo Cargo *</label
+                              >
+                              <select
+                                class="form-select"
+                                id="novo_cargo{{ usuario.id }}"
+                                name="novo_cargo"
+                                required
+                              >
+                                {% for valor, rotulo in cargos_choices %}
+                                <option
+                                  value="{{ valor }}"
+                                  {%
+                                  if
+                                  usuario.cargo == valor
+                                  %}selected{%
+                                  endif
+                                  %}
+                                >
+                                  {{ rotulo }}
+                                </option>
+                                {% endfor %}
+                              </select>
+                            </div>
+                            <div class="mb-3 text-start campo-crm" hidden>
+                              <label
+                                for="crm{{ usuario.id }}"
+                                class="form-label fw-semibold"
+                                >CRM (obrigatório ao definir Médico)</label
+                              >
+                              <input
+                                type="text"
+                                class="form-control"
+                                id="crm{{ usuario.id }}"
+                                name="crm"
+                                maxlength="15"
+                                value="{{ usuario.crm|default:'' }}"
+                                placeholder="Ex.: 12345-SP"
+                              />
+                            </div>
+                            <div class="alert alert-info small mb-0">
+                              A alteração de cargo e o uso de permissões serão
+                              registrados na auditoria.
+                            </div>
+                          </div>
+                          <div class="modal-footer">
+                            <button
+                              type="button"
+                              class="btn btn-secondary"
+                              data-bs-dismiss="modal"
+                            >
+                              Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                              Salvar Cargo
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  Nenhum usuário cadastrado no sistema.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cadastrar Usuário -->
+<div class="modal fade" id="modalCadastrarUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'painel_admin_ti' %}">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="cadastrar_usuario">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-semibold">Cadastrar Novo Usuário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
-            </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nome_usuario" class="form-label fw-semibold">Nome Completo *</label>
+                        <input type="text" class="form-control" id="nome_usuario" name="nome" maxlength="50" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="username_usuario" class="form-label fw-semibold">Nome de Usuário (Login) *</label>
+                            <input type="text" class="form-control" id="username_usuario" name="username" maxlength="150" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="cpf_usuario" class="form-label fw-semibold">CPF *</label>
+                            <input type="text" class="form-control" id="cpf_usuario" name="cpf" maxlength="14" placeholder="000.000.000-00" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="senha_usuario" class="form-label fw-semibold">Senha Inicial *</label>
+                        <input type="password" class="form-control" id="senha_usuario" name="password" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="cargo_usuario" class="form-label fw-semibold">Cargo *</label>
+                            <select class="form-select" id="cargo_usuario" name="cargo" required>
+                                <option value="" selected disabled>Selecione...</option>
+                                {% for valor, rotulo in cargos_choices %}
+                                    <option value="{{ valor }}">{{ rotulo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-6 campo-crm" hidden>
+                            <label for="crm_usuario" class="form-label fw-semibold">CRM (se Médico)</label>
+                            <input type="text" class="form-control" id="crm_usuario" name="crm" maxlength="15" placeholder="Ex.: 12345-RN">
+                        </div>
+                    </div>
+                    <div class="alert alert-info small mb-0">
+                        A conta será criada ativa e o cadastro será registrado nos logs de auditoria.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Usuário</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <!-- Seção: Logs de Auditoria -->
 <div class="row">
-    <div class="col-12">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-semibold text-secondary">Registros de Auditoria</h5>
-                <span class="badge bg-light text-dark border">Exibindo: {{ logs|length }}</span>
-            </div>
-            <div class="card-body">
-                <form method="post" action="{% url 'painel_admin_ti' %}" class="row g-2 align-items-center mb-3">
-                    {% csrf_token %}
-                    <input type="hidden" name="acao" value="atualizar_logs">
-                    <div class="col-auto">
-                        <label for="limite_logs" class="col-form-label small fw-semibold">Quantidade de linhas:</label>
-                    </div>
-                    <div class="col-auto">
-                        <input type="number" class="form-control form-control-sm" id="limite_logs" name="limite" min="1" max="1000" value="{{ limite_logs|default:100 }}">
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-sm btn-dark">Carregar Logs</button>
-                    </div>
-                </form>
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div
+        class="card-header bg-white py-3 d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0 fw-semibold text-secondary">Registros de Auditoria</h5>
+        <span class="badge bg-light text-dark border"
+          >Exibindo: {{ logs|length }}</span
+        >
+      </div>
+      <div class="card-body">
+        <form
+          method="post"
+          action="{% url 'painel_admin_ti' %}"
+          class="row g-2 align-items-center mb-3"
+        >
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="atualizar_logs" />
+          <div class="col-auto">
+            <label for="limite_logs" class="col-form-label small fw-semibold"
+              >Quantidade de linhas:</label
+            >
+          </div>
+          <div class="col-auto">
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              id="limite_logs"
+              name="limite"
+              min="1"
+              max="1000"
+              value="{{ limite_logs|default:100 }}"
+            />
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-dark">
+              Carregar Logs
+            </button>
+          </div>
+        </form>
 
-                <div class="bg-dark text-light p-3 rounded-2 small font-monospace" style="max-height: 360px; overflow-y: auto;">
-                    {% for linha in logs %}
-                        <div class="py-1 border-bottom border-secondary">{{ linha }}</div>
-                    {% empty %}
-                        <div class="text-muted">Nenhum registro de auditoria disponível.</div>
-                    {% endfor %}
-                </div>
-            </div>
+        <div
+          class="bg-dark text-light p-3 rounded-2 small font-monospace"
+          style="max-height: 360px; overflow-y: auto"
+        >
+          {% for linha in logs %}
+          <div class="py-1 border-bottom border-secondary">{{ linha }}</div>
+          {% empty %}
+          <div class="text-muted">Nenhum registro de auditoria disponível.</div>
+          {% endfor %}
         </div>
+      </div>
     </div>
+  </div>
 </div>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const atualizarCampoCrm = (select) => {
+      const formulario = select.closest("form");
+      const campoCrm = formulario.querySelector(".campo-crm");
+      const inputCrm = campoCrm.querySelector("input[name='crm']");
+      const ehMedico = select.value === "MED";
+
+      campoCrm.hidden = !ehMedico;
+      inputCrm.required = ehMedico;
+    };
+
+    document.querySelectorAll("select[name='novo_cargo'], select[name='cargo']")
+      .forEach((select) => {
+        atualizarCampoCrm(select);
+        select.addEventListener("change", () => atualizarCampoCrm(select));
+      });
+  });
+</script>
 {% endblock %}

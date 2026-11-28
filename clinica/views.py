@@ -162,7 +162,7 @@ def painel_admin_ti_view(request):
             evento="ACESSO NEGADO ao acessar o painel de administração de TI",
             usuario=ator,
         )
-        return render(request, "clinica/403.html", status=403)
+        return render(request, "error/403.html", status=403)
 
     sistema_service = _obter_sistema_service()
     limite_logs = request.session.get("ti_limite_logs", 100)
@@ -208,6 +208,21 @@ def painel_admin_ti_view(request):
                     raise ValueError("O limite de linhas deve ser maior que zero.")
                 request.session["ti_limite_logs"] = limite_informado
                 messages.info(request, f"Exibindo até {limite_informado} linhas de auditoria.")
+                
+            elif acao == "cadastrar_usuario":
+                novo_usuario = sistema_service.cadastrar_usuario(
+                    ator=ator,
+                    username=request.POST.get("username", ""),
+                    password=request.POST.get("password", ""),
+                    nome=request.POST.get("nome", ""),
+                    cpf=request.POST.get("cpf", ""),
+                    cargo=request.POST.get("cargo", ""),
+                    crm=request.POST.get("crm"),
+                )
+                messages.success(
+                    request,
+                    f"Usuário '{novo_usuario.username}' ({novo_usuario.get_cargo_display()}) cadastrado com sucesso!",
+                )
 
             else:
                 messages.warning(request, "Ação administrativa não reconhecida.")
@@ -238,4 +253,4 @@ def painel_admin_ti_view(request):
         "logs": logs,
         "limite_logs": limite_logs,
     }
-    return render(request, "clinica/admin_ti.html", contexto)
+    return render(request, "usuarios/admin_ti.html", contexto)
