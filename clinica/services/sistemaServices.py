@@ -24,6 +24,10 @@ class SistemaService:
                 f"O usuário não possui a permissão '{permissao}' para {acao_descrita}."
             )
 
+    def listar_usuarios(self, ator: UsuarioClinica) -> list[UsuarioClinica]:
+        self._exigir_permissao(ator, "sistema:gerenciar", "listar usuários do sistema")
+        usuarios = UsuarioClinica.objects.all()
+        return list(usuarios)
     
     def alterar_cargo_usuario(
         self,
@@ -42,7 +46,7 @@ class SistemaService:
         alvo.cargo = novo_cargo
 
         if novo_cargo == UsuarioClinica.TipoCargo.MEDICO:
-            if crm:
+            if crm is not None:
                 alvo.crm = crm
             elif not alvo.crm:
                 raise ValueError("Médicos exigem um CRM informado.")
