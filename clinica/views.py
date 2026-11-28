@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from .models import AdministradorTI, Medico, Recepcionista, UsuarioClinica, Paciente, Consulta, Prontuario
+from .services.sistemaServices import SistemaService
+from .services.services import AuditoriaService
 
 
 class ClinicaLoginView(LoginView):
@@ -19,6 +21,9 @@ def resolver_perfil_usuario(user: UsuarioClinica) -> UsuarioClinica:
         return AdministradorTI.objects.get(pk=user.pk)
     return user
 
+def _obter_sistema_service() -> SistemaService:
+    auditoria = AuditoriaService()
+    return SistemaService(auditoria_service=auditoria, caminho_log=str(auditoria.caminho_log))
 
 @login_required
 def dashboard_view(request):
@@ -148,10 +153,104 @@ def painel_medico_view(request):
     }
     return render(request, "usuarios/medico.html", context)
 
-
 @login_required
 def painel_admin_ti_view(request):
     ator = resolver_perfil_usuario(request.user)
+
     if not (ator.validar_acesso("sistema:gerenciar") or ator.validar_acesso("auditoria:ler")):
+        AuditoriaService.registrar_log(
+            evento="ACESSO NEGADO ao acessar o painel de administração de TI",
+            usuario=ator,
+        )
         return render(request, "error/403.html", status=403)
-    return render(request, "usuarios/admin_ti.html", {"ator": ator})
+
+    sistema_service = _obter_sistema_service()
+    limite_logs = request.session.get("ti_limite_logs", 100)
+
+    if request.method == "POST":
+        acao = request.POST.get("acao", "")
+
+        try:
+            if acao == "alterar_cargo":
+                usuario_id = request.POST.get("usuario_id")
+                novo_cargo = request.POST.get("novo_cargo", "")
+                crm = (request.POST.get("crm") or "").strip() or None
+
+                alvo = get_object_or_404(UsuarioClinica, pk=usuario_id)
+                sistema_service.alterar_cargo_usuario(
+                    ator=ator,
+                    alvo=alvo,
+                    novo_cargo=novo_cargo,
+                    crm=crm,
+                )
+                messages.success(
+                    request,
+                    f"Cargo de '{alvo.username}' atualizado para {alvo.get_cargo_display()}.",
+                )
+
+            elif acao == "alterar_status":
+                usuario_id = request.POST.get("usuario_id")
+                ativo = request.POST.get("ativo") == "true"
+
+                alvo = get_object_or_404(UsuarioClinica, pk=usuario_id)
+                sistema_service.alterar_status_usuario(
+                    ator=ator,
+                    alvo=alvo,
+                    ativo=ativo,
+                )
+                estado_texto = "ativada" if ativo else "desativada"
+                messages.success(request, f"Conta de '{alvo.username}' {estado_texto}.")
+
+            elif acao == "atualizar_logs":
+                limite_raw = request.POST.get("limite", "100")
+                limite_informado = int(limite_raw)
+                if limite_informado <= 0:
+                    raise ValueError("O limite de linhas deve ser maior que zero.")
+                request.session["ti_limite_logs"] = limite_informado
+                messages.info(request, f"Exibindo até {limite_informado} linhas de auditoria.")
+                
+            elif acao == "cadastrar_usuario":
+                novo_usuario = sistema_service.cadastrar_usuario(
+                    ator=ator,
+                    username=request.POST.get("username", ""),
+                    password=request.POST.get("password", ""),
+                    nome=request.POST.get("nome", ""),
+                    cpf=request.POST.get("cpf", ""),
+                    cargo=request.POST.get("cargo", ""),
+                    crm=request.POST.get("crm"),
+                )
+                messages.success(
+                    request,
+                    f"Usuário '{novo_usuario.username}' ({novo_usuario.get_cargo_display()}) cadastrado com sucesso!",
+                )
+
+            else:
+                messages.warning(request, "Ação administrativa não reconhecida.")
+
+        except (PermissionError, ValueError, TypeError) as exc:
+            messages.error(request, str(exc))
+
+        return redirect("painel_admin_ti")
+
+    usuarios = []
+    if ator.validar_acesso("sistema:gerenciar"):
+        try:
+            usuarios = sistema_service.listar_usuarios(ator=ator)
+        except PermissionError as exc:
+            messages.error(request, str(exc))
+
+    logs = []
+    if ator.validar_acesso("auditoria:ler"):
+        try:
+            logs = sistema_service.ler_logs_auditoria(ator=ator, limite=limite_logs)
+        except (PermissionError, ValueError) as exc:
+            messages.error(request, str(exc))
+
+    contexto = {
+        "ator": ator,
+        "usuarios": usuarios,
+        "cargos_choices": UsuarioClinica.TipoCargo.choices,
+        "logs": logs,
+        "limite_logs": limite_logs,
+    }
+    return render(request, "usuarios/admin_ti.html", contexto)
