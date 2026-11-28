@@ -57,6 +57,13 @@ class AgendaService:
 
         paciente = Paciente.cadastrar_paciente(nome=nomePaciente, cpf=cpf, telefone=telefone)
 
+        self.auditoria.registrar_log(
+            evento=(
+                f"Paciente '{nomePaciente}' cadastrado com CPF '{cpf}' e telefone '{telefone}'."
+            ),
+            usuario=usuario,
+        )
+
         return paciente
 
     def agendar_consulta(
@@ -90,6 +97,14 @@ class AgendaService:
             status=StatusConsulta.AGENDADA,
         )
         consulta.save()
+
+        self.auditoria.registrar_log(
+            evento=(
+                f"Consulta agendada para o médico '{medico_obj.username}' no horário {data_hora}."
+            ),
+            usuario=usuario,
+        )
+
         return consulta
 
     def cancelar_consulta(
@@ -104,6 +119,13 @@ class AgendaService:
             raise ValueError("Não é possível cancelar uma consulta já realizada.")
 
         consulta.cancelar(usuario=usuario, motivo=motivo)
+        self.auditoria.registrar_log(
+            evento=(
+                f"Consulta #{consulta.pk} cancelada pelo usuário '{usuario.username}'. "
+                f"Motivo: {motivo}"
+            ),
+            usuario=usuario,
+        )
         return consulta
 
     def listar_agenda_medico(
@@ -139,6 +161,14 @@ class AgendaService:
             diagnostico=diagnostico,
             prescricao=prescricao,
         )
+
+        self.auditoria.registrar_log(
+            evento=(
+                f"Consulta #{consulta.pk} concluída pelo médico '{medico_obj.username}'. "
+                f"Diagnóstico: {diagnostico}. Prescrição: {prescricao}."
+            ),
+            usuario=usuario,
+        )
         return consulta
 
     def get_resumo_administrativo_consulta(
@@ -163,6 +193,13 @@ class AgendaService:
             usuario, 
             "consulta:visualizar", 
             f"visualizar detalhamento da consulta #{consulta.pk}"
+        )
+
+        self.auditoria.registrar_log(
+            evento=(
+                f"Detalhamento da consulta #{consulta.pk} visualizado pelo usuário '{usuario.username}'."
+            ),
+            usuario=usuario,
         )
 
         return {
