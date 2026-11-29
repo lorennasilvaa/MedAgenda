@@ -1,6 +1,6 @@
 from pathlib import Path
 from ..models import UsuarioClinica
-from .services import AuditoriaService
+from .auditoriaServices import AuditoriaService
 
 
 class SistemaService:
