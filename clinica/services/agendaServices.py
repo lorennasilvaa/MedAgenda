@@ -49,12 +49,13 @@ class AgendaService:
 
     def obter_medico(self, usuario: UsuarioClinica, medico_id: int) -> Medico:
         self._exigir_permissao(usuario, "consulta:agendar", "selecionar médico para consulta")
-        return Medico.objects.get(pk=medico_id, cargo=UsuarioClinica.TipoCargo.MEDICO)
+        return Medico.objects.get(pk=medico_id, cargo=UsuarioClinica.TipoCargo.MEDICO, is_active=True)
 
     def listar_medicos(self, usuario: UsuarioClinica):
         self._exigir_permissao(usuario, "consulta:agendar", "listar médicos para agendamento")
         return Medico.objects.filter(
-            cargo=UsuarioClinica.TipoCargo.MEDICO
+            cargo=UsuarioClinica.TipoCargo.MEDICO,
+            is_active=True
         ).order_by("nome")
 
     def agendar_consulta(
