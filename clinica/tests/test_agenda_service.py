@@ -7,7 +7,7 @@ from ..models import (
     UsuarioClinica
 )
 from ..services.agendaServices import AgendaService
-from ..services.services import AuditoriaService
+from ..services.auditoriaServices import AuditoriaService
 
 class AgendaServiceTestCase(TestCase):
   def setUp(self):

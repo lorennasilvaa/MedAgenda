@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from ..models import Medico, Paciente, Prontuario, Consulta, StatusConsulta
-from clinica.services.services import AuditoriaService
+from clinica.services.auditoriaServices import AuditoriaService
 
 class AuditoriaWorkflowTestCase(TestCase):
     

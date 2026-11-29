@@ -7,7 +7,7 @@ from ..models import (
     Medico,
     AdministradorTI,
 )
-from ..services.services import AuditoriaService
+from ..services.auditoriaServices import AuditoriaService
 from ..services.sistemaServices import SistemaService
 
 

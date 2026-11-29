@@ -7,7 +7,7 @@ from ..models import(
     Medico, Recepcionista, Paciente, Prontuario, Consulta, StatusConsulta, 
     UsuarioClinica, AdministradorTI
 )
-from ..services.services import AuditoriaService
+from ..services.auditoriaServices import AuditoriaService
 
 class ClinicaWorkflowTestCase(TestCase):
     
