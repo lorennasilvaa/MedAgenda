@@ -145,10 +145,14 @@ class SistemaService:
         if limite <= 0:
             raise ValueError("O limite de linhas deve ser maior que zero.")
 
-        if not self.caminho_log.exists():
-            return []
+        if self.caminho_log.exists():
+            with self.caminho_log.open("r", encoding="utf-8") as arquivo:
+                linhas = [linha.rstrip("\n") for linha in arquivo if linha.strip()]
+        else:
+            linhas = []
 
-        with self.caminho_log.open("r", encoding="utf-8") as arquivo:
-            linhas = [linha.rstrip("\n") for linha in arquivo if linha.strip()]
-
+        self.auditoria.registrar_log(
+            evento=f"Consultou os últimos {limite} eventos de auditoria.",
+            usuario=ator,
+        )
         return linhas[-limite:]

@@ -258,7 +258,7 @@ class AgendaService:
             },
             "medico": {
                 "nome": consulta.medico.nome,
-                "especialidade": consulta.medico.especialidade,
+                "crm": consulta.medico.crm,
             },
             "data_hora": consulta.data_hora.isoformat(),
             "observacoes_recepcao": consulta.observacoes_recepcao,

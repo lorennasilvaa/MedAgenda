@@ -190,7 +190,7 @@ def painel_admin_ti_view(request):
     ator = resolver_perfil_usuario(request.user)
 
     if not (ator.validar_acesso("sistema:gerenciar") or ator.validar_acesso("auditoria:ler")):
-        AuditoriaService.registrar_log(
+        AuditoriaService().registrar_log(
             evento="ACESSO NEGADO ao acessar o painel de administração de TI",
             usuario=ator,
         )
