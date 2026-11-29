@@ -138,6 +138,25 @@ class AgendaService:
         medico_obj = self._resolver_medico(medico)
         return Consulta.objects.filter(medico=medico_obj).order_by("data_hora")
 
+    def cadastrar_alergia(
+        self,
+        usuario: UsuarioClinica,
+        paciente: Paciente,
+        alergia: str,
+    ) -> None:
+        self._exigir_permissao(usuario, "prontuario:escrever", "cadastrar alergia no prontuário")
+
+        paciente.prontuario.adicionar_alergia(alergia)
+
+        self.auditoria.registrar_log(
+            evento=(
+                f"Alergia '{alergia}' cadastrada no prontuário do paciente '{paciente.nome}'."
+            ),
+            usuario=usuario,
+        )
+
+        return paciente.prontuario
+
     def concluir_atendimento(
         self,
         usuario: UsuarioClinica,
@@ -193,6 +212,12 @@ class AgendaService:
             usuario, 
             "consulta:visualizar", 
             f"visualizar detalhamento da consulta #{consulta.pk}"
+        )
+
+        self._exigir_permissao(
+            usuario,
+            "prontuario:ler",
+            f"visualizar detalhamento do prontuário do paciente da consulta #{consulta.pk}"
         )
 
         self.auditoria.registrar_log(

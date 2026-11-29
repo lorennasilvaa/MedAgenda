@@ -51,6 +51,7 @@ class AdministradorTI(UsuarioClinica):
     def obter_permissoes(self) -> set:
         return {"sistema:gerenciar", "auditoria:ler"}
 
+
 class Prontuario(models.Model):
     # o campo ID utiliza UUID ao invés de números sequenciais para garantir que os IDs dos registros não possuam conexão entre eles
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -64,21 +65,14 @@ class Prontuario(models.Model):
         return f"Prontuário: {self.id}"
 
     # retorna o historico de diagnosticos se o usuario tiver permissao
-    def ler_historico(self, usuario: UsuarioClinica) -> list:
-        if not usuario.validar_acesso("prontuario:ler"):
-            raise PermissionError("O usuário não possui permissão para ler o prontuário.")
+    def ler_historico(self) -> list:
         return self.historico_diagnosticos
 
-    def ler_alergias(self, usuario: UsuarioClinica) -> list:
-        if not usuario.validar_acesso("prontuario:ler"):
-            raise PermissionError("O usuário não possui permissão para ler as alergias do prontuário.")
+    def ler_alergias(self) -> list:
         return self.alergias
 
     # Registra um atendimento adicionando diagnóstico e prescrição
-    def registrar_atendimento(self, usuario: UsuarioClinica, diagnostico: str, prescricao: str) -> None:
-        if not usuario.validar_acesso("prontuario:escrever"):
-            raise PermissionError("O usuário não possui permissão para escrever no prontuário.")
-        
+    def registrar_atendimento(self, diagnostico: str, prescricao: str) -> None:
         if diagnostico:
             self.historico_diagnosticos.append(diagnostico)
         if prescricao:
@@ -86,17 +80,11 @@ class Prontuario(models.Model):
         self.save()
 
     # Adiciona uma alergia à lista se o usuário tiver permissão de escrita
-    def adicionar_alergia(self, usuario: UsuarioClinica, alergia: str) -> None:
-        if not usuario.validar_acesso("prontuario:escrever"):
-            raise PermissionError("O usuário não possui permissão para alterar as alergias no prontuário.")
-        
+    def adicionar_alergia(self, alergia: str) -> None:
         if alergia and alergia not in self.alergias:
             self.alergias.append(alergia)
             self.save()
 
-        # adiciona log 
-        AuditoriaService.registrar_log(evento=f"Alergia {alergia} adicionada ao prontuário: {self.id}.", usuario=usuario)
-    
 class Paciente(models.Model):
     nome = models.CharField(max_length=255)
     cpf = models.CharField(max_length=14, unique=True)
