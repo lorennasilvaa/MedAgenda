@@ -1,5 +1,6 @@
 from pathlib import Path
 from datetime import datetime
+from django.db import transaction
 from django.utils import timezone
 from ..models import (
     UsuarioClinica,
@@ -8,7 +9,8 @@ from ..models import (
     Consulta,
     StatusConsulta,
 )
-from .services import AuditoriaService
+from .auditoriaServices import AuditoriaService
+from .prontuarioServices import ProntuarioService
 
 
 class AgendaService:
@@ -20,11 +22,18 @@ class AgendaService:
     def __init__(self, auditoria_service=None, caminho_log: str = "logs.log"):
         self.auditoria = auditoria_service or AuditoriaService()
         self.caminho_log = Path(caminho_log)
+        self.prontuario_service = ProntuarioService(auditoria_service=self.auditoria)
 
-    def _exigir_permissao(self, ator: UsuarioClinica, permissao: str, acao_descrita: str) -> None:
-        if not ator or not ator.validar_acesso(permissao):
+    def _exigir_permissao(
+        self,
+        ator: UsuarioClinica,
+        permissao: str | list[str],
+        acao_descrita: str,
+    ) -> None:
+        permissoes = [permissao] if isinstance(permissao, str) else permissao
+        if not ator or not all(ator.validar_acesso(item) for item in permissoes):
             self.auditoria.registrar_log(
-                evento=f"ACESSO NEGADO ({permissao}) ao tentar: {acao_descrita}",
+                evento=f"ACESSO NEGADO ({', '.join(permissoes)}) ao tentar: {acao_descrita}",
                 usuario=ator,
             )
             raise PermissionError(
@@ -38,33 +47,15 @@ class AgendaService:
             return Medico.objects.get(pk=usuario.pk)
         raise ValueError("O usuário informado não possui perfil de médico.")
 
-    def cadastrar_paciente(
-        self,
-        usuario: UsuarioClinica,
-        nomePaciente: str,
-        cpf: str,
-        telefone: str
-    ) -> Paciente:
-        self._exigir_permissao(usuario, "paciente:cadastrar", "cadastrar paciente")
+    def obter_medico(self, usuario: UsuarioClinica, medico_id: int) -> Medico:
+        self._exigir_permissao(usuario, "consulta:agendar", "selecionar médico para consulta")
+        return Medico.objects.get(pk=medico_id, cargo=UsuarioClinica.TipoCargo.MEDICO)
 
-        conflito = Paciente.objects.filter(
-                nome=nomePaciente,
-                cpf=cpf,
-                telefone=telefone
-            ).exists()
-        if conflito:
-            raise ValueError("O paciente já está cadastrado.")
-
-        paciente = Paciente.cadastrar_paciente(nome=nomePaciente, cpf=cpf, telefone=telefone)
-
-        self.auditoria.registrar_log(
-            evento=(
-                f"Paciente '{nomePaciente}' cadastrado com CPF '{cpf}' e telefone '{telefone}'."
-            ),
-            usuario=usuario,
-        )
-
-        return paciente
+    def listar_medicos(self, usuario: UsuarioClinica):
+        self._exigir_permissao(usuario, "consulta:agendar", "listar médicos para agendamento")
+        return Medico.objects.filter(
+            cargo=UsuarioClinica.TipoCargo.MEDICO
+        ).order_by("nome")
 
     def agendar_consulta(
         self,
@@ -118,7 +109,9 @@ class AgendaService:
         if consulta.status == StatusConsulta.REALIZADA:
             raise ValueError("Não é possível cancelar uma consulta já realizada.")
 
-        consulta.cancelar(usuario=usuario, motivo=motivo)
+        consulta.status = StatusConsulta.CANCELADA
+        consulta.observacoes_recepcao = f"Consulta cancelada. Motivo: {motivo}"
+        consulta.save(update_fields=["status", "observacoes_recepcao"])
         self.auditoria.registrar_log(
             evento=(
                 f"Consulta #{consulta.pk} cancelada pelo usuário '{usuario.username}'. "
@@ -138,25 +131,6 @@ class AgendaService:
         medico_obj = self._resolver_medico(medico)
         return Consulta.objects.filter(medico=medico_obj).order_by("data_hora")
 
-    def cadastrar_alergia(
-        self,
-        usuario: UsuarioClinica,
-        paciente: Paciente,
-        alergia: str,
-    ) -> None:
-        self._exigir_permissao(usuario, "prontuario:escrever", "cadastrar alergia no prontuário")
-
-        paciente.prontuario.adicionar_alergia(alergia)
-
-        self.auditoria.registrar_log(
-            evento=(
-                f"Alergia '{alergia}' cadastrada no prontuário do paciente '{paciente.nome}'."
-            ),
-            usuario=usuario,
-        )
-
-        return paciente.prontuario
-
     def concluir_atendimento(
         self,
         usuario: UsuarioClinica,
@@ -175,11 +149,19 @@ class AgendaService:
         if consulta.medico_id != medico_obj.pk:
             raise PermissionError("Apenas o médico responsável pela consulta pode finalizá-la.")
 
-        consulta.finalizar_atendimento(
-            medico=medico_obj,
-            diagnostico=diagnostico,
-            prescricao=prescricao,
-        )
+        if consulta.status != StatusConsulta.AGENDADA:
+            raise ValueError("Apenas consultas agendadas podem ser concluídas.")
+
+        with transaction.atomic():
+            consulta.status = StatusConsulta.REALIZADA
+            consulta.save(update_fields=["status"])
+            if consulta.paciente and consulta.paciente.prontuario:
+                self.prontuario_service.registrar_atendimento(
+                    usuario=usuario,
+                    prontuario=consulta.paciente.prontuario,
+                    diagnostico=diagnostico,
+                    prescricao=prescricao,
+                )
 
         self.auditoria.registrar_log(
             evento=(
@@ -201,7 +183,41 @@ class AgendaService:
             f"visualizar resumo administrativo da consulta #{consulta.pk}"
         )
 
-        return consulta.get_resumo_administrativo()
+        return (
+            f"Consulta ID: {consulta.id} | Paciente: {consulta.paciente.nome} | "
+            f"Médico: {consulta.medico.nome} | Status: {consulta.status}"
+        )
+
+    def obter_consulta(
+        self,
+        usuario: UsuarioClinica,
+        consulta_id: int,
+        medico=None,
+        permissao: str = "consulta:visualizar",
+    ) -> Consulta:
+        """Busca uma consulta após validar permissão de visualização."""
+        self._exigir_permissao(usuario, permissao, "visualizar consulta")
+        filtros = {"pk": consulta_id}
+        if medico is not None:
+            filtros["medico"] = medico
+        return Consulta.objects.select_related(
+            "paciente", "paciente__prontuario", "medico"
+        ).get(**filtros)
+
+    def listar_consultas(self, usuario: UsuarioClinica, medico=None):
+        permissoes = usuario.obter_permissoes() if usuario else set()
+        permissao = "consulta:visualizar" if "consulta:visualizar" in permissoes else "consulta:agendar"
+        self._exigir_permissao(usuario, permissao, "listar consultas")
+        if medico is not None:
+            self._exigir_permissao(
+                usuario,
+                "prontuario:ler",
+                "visualizar prontuários dos pacientes da agenda",
+            )
+        consultas = Consulta.objects.select_related("paciente", "medico")
+        if medico is not None:
+            consultas = consultas.filter(medico=medico)
+        return consultas.order_by("-data_hora")
 
     def get_detalhamento_consulta(
         self,
@@ -235,8 +251,8 @@ class AgendaService:
                 "telefone": consulta.paciente.telefone,
                 "prontuario": {
                     "id": consulta.paciente.prontuario.id if consulta.paciente.prontuario else None,
-                    "historico": consulta.paciente.prontuario.ler_historico() if consulta.paciente.prontuario else None,
-                    "alergias": consulta.paciente.prontuario.ler_alergias() if consulta.paciente.prontuario else None
+                    "historico": consulta.paciente.prontuario.historico_diagnosticos if consulta.paciente.prontuario else None,
+                    "alergias": consulta.paciente.prontuario.alergias if consulta.paciente.prontuario else None
                 } if consulta.paciente.prontuario else None,
             },
             "medico": {
