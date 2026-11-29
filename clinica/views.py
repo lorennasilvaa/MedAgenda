@@ -2,9 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render, get_object_or_404
-from .models import AdministradorTI, Medico, Recepcionista, UsuarioClinica, Paciente, Consulta, Prontuario
+from django.utils.dateparse import parse_datetime
+from django.utils import timezone
+from .models import AdministradorTI, Medico, Recepcionista, UsuarioClinica
 from .services.sistemaServices import SistemaService
-from .services.services import AuditoriaService
+from .services.auditoriaServices import AuditoriaService
+from .services.agendaServices import AgendaService
+from .services.pacienteServices import PacienteService
+from .services.prontuarioServices import ProntuarioService
 
 
 class ClinicaLoginView(LoginView):
@@ -25,6 +30,19 @@ def _obter_sistema_service() -> SistemaService:
     auditoria = AuditoriaService()
     return SistemaService(auditoria_service=auditoria, caminho_log=str(auditoria.caminho_log))
 
+
+def _obter_agenda_service() -> AgendaService:
+    auditoria = AuditoriaService()
+    return AgendaService(auditoria_service=auditoria, caminho_log=str(auditoria.caminho_log))
+
+
+def _obter_paciente_service() -> PacienteService:
+    return PacienteService(auditoria_service=AuditoriaService())
+
+
+def _obter_prontuario_service() -> ProntuarioService:
+    return ProntuarioService(auditoria_service=AuditoriaService())
+
 @login_required
 def dashboard_view(request):
     ator = resolver_perfil_usuario(request.user)
@@ -41,6 +59,8 @@ def dashboard_view(request):
 @login_required
 def painel_recepcionista_view(request):
     ator = resolver_perfil_usuario(request.user)
+    agenda_service = _obter_agenda_service()
+    paciente_service = _obter_paciente_service()
     if not ator.validar_acesso("consulta:agendar"):
         return render(request, "error/403.html", status=403)
 
@@ -53,36 +73,43 @@ def painel_recepcionista_view(request):
                 cpf = request.POST.get('cpf')
                 telefone = request.POST.get('telefone')
                 
-                # utiliza o método estático do model Paciente
-                Paciente.cadastrar_paciente(nome=nome, cpf=cpf, telefone=telefone)
+                paciente_service.cadastrar_paciente(
+                    usuario=ator, nome=nome, cpf=cpf, telefone=telefone
+                )
                 messages.success(request, "Paciente cadastrado com sucesso!")
 
             elif acao == 'agendar_consulta':
                 paciente_id = request.POST.get('paciente_id')
                 medico_id = request.POST.get('medico_id')
-                data_hora = request.POST.get('data_hora')
+                data_hora = parse_datetime(request.POST.get('data_hora', ''))
+                if data_hora is None:
+                    raise ValueError("Informe uma data e horário válidos.")
+                if timezone.is_naive(data_hora):
+                    data_hora = timezone.make_aware(data_hora)
                 observacoes = request.POST.get('observacoes_recepcao')
                 
-                paciente = Paciente.objects.get(pk=paciente_id)
-                medico = Medico.objects.get(pk=medico_id)
+                paciente = paciente_service.obter_paciente(ator, paciente_id)
+                medico = agenda_service.obter_medico(ator, medico_id)
                 
-                nova_consulta = Consulta(
+                agenda_service.agendar_consulta(
+                    usuario=ator,
                     paciente=paciente,
                     medico=medico,
                     data_hora=data_hora,
-                    observacoes_recepcao=observacoes
+                    observacoes_recepcao=observacoes,
                 )
-                # utiliza o método do model Consulta passando o ator logado
-                nova_consulta.agendar(usuario=ator)
                 messages.success(request, "Consulta agendada com sucesso!")
 
             elif acao == 'cancelar_consulta':
                 consulta_id = request.POST.get('consulta_id')
                 motivo = request.POST.get('motivo')
                 
-                consulta = Consulta.objects.get(pk=consulta_id)
-
-                consulta.cancelar(usuario=ator, motivo=motivo)
+                consulta = agenda_service.obter_consulta(
+                    usuario=ator,
+                    consulta_id=consulta_id,
+                    permissao="consulta:cancelar",
+                )
+                agenda_service.cancelar_consulta(usuario=ator, consulta=consulta, motivo=motivo)
                 messages.success(request, "Consulta cancelada com sucesso!")
 
         except Exception as e:
@@ -91,9 +118,9 @@ def painel_recepcionista_view(request):
         return redirect('painel_recepcionista')
 
     # carregando dados para exibir no template
-    consultas = Consulta.objects.select_related("paciente", "medico").order_by("-data_hora")
-    pacientes = Paciente.objects.all().order_by("nome")
-    medicos = Medico.objects.filter(cargo=UsuarioClinica.TipoCargo.MEDICO).order_by("nome")
+    consultas = agenda_service.listar_consultas(ator)
+    pacientes = paciente_service.listar_pacientes(ator)
+    medicos = agenda_service.listar_medicos(ator)
 
     context = {
         "ator": ator,
@@ -107,6 +134,8 @@ def painel_recepcionista_view(request):
 @login_required
 def painel_medico_view(request):
     ator = resolver_perfil_usuario(request.user)
+    agenda_service = _obter_agenda_service()
+    prontuario_service = _obter_prontuario_service()
     if not ator.validar_acesso("consulta:visualizar"):
         return render(request, "error/403.html", status=403)
 
@@ -120,13 +149,14 @@ def painel_medico_view(request):
                 prescricao = request.POST.get('prescricao')
                 
                 # garante que a consulta pertence ao médico logado
-                consulta = Consulta.objects.get(pk=consulta_id, medico=ator)
-                
-                # chama o método do model Consulta que atualiza o status e o prontuário
-                consulta.finalizar_atendimento(
-                    medico=ator,
+                consulta = agenda_service.obter_consulta(
+                    usuario=ator, consulta_id=consulta_id, medico=ator
+                )
+                agenda_service.concluir_atendimento(
+                    usuario=ator,
+                    consulta=consulta,
                     diagnostico=diagnostico,
-                    prescricao=prescricao
+                    prescricao=prescricao,
                 )
                 messages.success(request, "Atendimento finalizado e prontuário atualizado com sucesso!")
 
@@ -134,9 +164,11 @@ def painel_medico_view(request):
                 prontuario_id = request.POST.get('prontuario_id')
                 alergia = request.POST.get('alergia')
                 
-                prontuario = Prontuario.objects.get(pk=prontuario_id)
-                # chama o método do model Prontuario validando permissão
-                prontuario.adicionar_alergia(usuario=ator, alergia=alergia)
+                prontuario_service.adicionar_alergia(
+                    usuario=ator,
+                    prontuario_id=prontuario_id,
+                    alergia=alergia,
+                )
                 messages.success(request, f"Alergia '{alergia}' adicionada com sucesso.")
 
         except Exception as e:
@@ -145,7 +177,7 @@ def painel_medico_view(request):
         return redirect('painel_medico')
 
     # filtra apenas as consultas destinadas ao médico atual
-    consultas = Consulta.objects.filter(medico=ator).select_related("paciente", "paciente__prontuario").order_by("-data_hora")
+    consultas = agenda_service.listar_consultas(ator, medico=ator).select_related("paciente__prontuario")
 
     context = {
         "ator": ator,
