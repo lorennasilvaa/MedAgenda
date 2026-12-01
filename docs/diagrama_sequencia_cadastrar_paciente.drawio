@@ -1,0 +1,158 @@
+<mxfile host="app.diagrams.net" agent="5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36">
+  <diagram id="2YBvvXClWsGukQMizWep" name="Página-1">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="Recepcionista" vertex="1">
+          <mxGeometry height="300" width="100" x="140" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-2" parent="aM9ryv3xv72pqoxQDRHE-1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="180" width="10" x="45" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="PacienteService" vertex="1">
+          <mxGeometry height="300" width="100" x="380" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-6" parent="aM9ryv3xv72pqoxQDRHE-5" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="190" width="10" x="45" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-7" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-2" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-6" value="envia dados pessoais (nome, CPF e telefone)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="319" />
+            </Array>
+            <mxPoint x="295" y="329" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-8" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-6" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-2" value="retorna mensagem de sucesso">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="460" />
+            </Array>
+            <mxPoint x="295" y="435" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="Model Prontuario" vertex="1">
+          <mxGeometry height="300" width="100" x="777" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-3" parent="un_Q0qVPe4QwEr90RNbu-2" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="40" width="10" x="45" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="Banco de dados" vertex="1">
+          <mxGeometry height="300" width="100" x="1135" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-5" parent="un_Q0qVPe4QwEr90RNbu-4" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="170" width="10" x="45" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-7" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-14" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-3" value="cria objeto Prontuario">
+          <mxGeometry relative="1" x="-0.0556" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="775" y="342.0000000000001" />
+            </Array>
+            <mxPoint x="938" y="342" as="sourcePoint" />
+            <mxPoint x="1413" y="342" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-13" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="Model Paciente" vertex="1">
+          <mxGeometry height="300" width="100" x="570" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-14" parent="un_Q0qVPe4QwEr90RNbu-13" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="150" width="10" x="45" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-15" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-5" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-14" value="confirmação de salvamento">
+          <mxGeometry relative="1" x="-0.4889" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="892.25" y="437.9999999999999" />
+            </Array>
+            <mxPoint x="976" y="418" as="sourcePoint" />
+            <mxPoint x="696" y="418" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-18" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-14" value="chama cadastrar_paciente()">
+          <mxGeometry relative="1" x="0.0556" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="545" y="330" />
+            </Array>
+            <mxPoint x="435" y="330" as="sourcePoint" />
+            <mxPoint x="900" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-19" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-5" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-14" value="retorna o ID do Prontuario">
+          <mxGeometry relative="1" x="-0.5778" y="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="890" y="380.9999999999999" />
+            </Array>
+            <mxPoint x="790" y="376" as="sourcePoint" />
+            <mxPoint x="590" y="401" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-22" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-14" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-5" value="cria objeto de Paciente">
+          <mxGeometry relative="1" x="0.027" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="890" y="421" />
+            </Array>
+            <mxPoint x="718" y="431" as="sourcePoint" />
+            <mxPoint x="1185" y="431" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-24" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-3" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="un_Q0qVPe4QwEr90RNbu-5" value="salva Prontuario">
+          <mxGeometry relative="1" x="-0.5909" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1004.9999999999998" y="357" />
+            </Array>
+            <mxPoint x="905" y="357" as="sourcePoint" />
+            <mxPoint x="1125" y="357" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-26" edge="1" parent="1" source="un_Q0qVPe4QwEr90RNbu-14" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-6" value="retorna objeto Paciente">
+          <mxGeometry relative="1" x="-0.0556" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="545" y="450" />
+            </Array>
+            <mxPoint x="655" y="450" as="sourcePoint" />
+            <mxPoint x="425" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="un_Q0qVPe4QwEr90RNbu-27" parent="1" style="text;align=center;fontStyle=1;verticalAlign=middle;spacingLeft=3;spacingRight=3;strokeColor=none;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="&amp;lt;&amp;lt;actor&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry height="26" width="80" x="150" y="204" as="geometry" />
+        </mxCell>
+        <mxCell id="crTgWryonm7lpkbAwbEA-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=18;" value="Cadastrar Paciente" vertex="1">
+          <mxGeometry height="30" width="205" x="625" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e7AY_EaXlN4pjMwZeJu8-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="AuditoriaService" vertex="1">
+          <mxGeometry height="300" width="100" x="960" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="e7AY_EaXlN4pjMwZeJu8-2" parent="e7AY_EaXlN4pjMwZeJu8-1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="50" width="10" x="45" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="e7AY_EaXlN4pjMwZeJu8-3" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-6" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="e7AY_EaXlN4pjMwZeJu8-2" value="registra operação no log de auditoria">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="720" y="487" />
+            </Array>
+            <mxPoint x="730" y="557" as="sourcePoint" />
+            <mxPoint x="905" y="651" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7AY_EaXlN4pjMwZeJu8-4" edge="1" parent="1" source="e7AY_EaXlN4pjMwZeJu8-2" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashed=1;" target="un_Q0qVPe4QwEr90RNbu-5" value="salva log em logs.log">
+          <mxGeometry relative="1" x="0.0465" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1097.5" y="499" />
+            </Array>
+            <mxPoint x="1010" y="565.0000000000001" as="sourcePoint" />
+            <mxPoint x="1190" y="549" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
